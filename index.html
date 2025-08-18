@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Карта НПА по информационной безопасности РФ</title>
+    <title>Карта взаимосвязей НПА по информационной безопасности РФ</title>
     <style>
         * {
             margin: 0;
@@ -11,178 +11,82 @@
             box-sizing: border-box;
         }
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
         }
 
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 20px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-            overflow: hidden;
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            color: #333;
+            padding-bottom: 200px;
         }
 
         .header {
-            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
-            color: white;
-            padding: 30px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
             text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
         }
 
         .header h1 {
-            font-size: 2.5em;
+            font-size: 2em;
+            color: #2c3e50;
             margin-bottom: 10px;
-            font-weight: 300;
         }
 
         .header p {
-            font-size: 1.2em;
-            opacity: 0.9;
-        }
-
-        .map-container {
-            padding: 40px;
-            position: relative;
-            min-height: 800px;
+            color: #7f8c8d;
+            font-size: 1.1em;
         }
 
         .controls {
             display: flex;
-            gap: 15px;
-            margin-bottom: 30px;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 20px 20px 280px;
             flex-wrap: wrap;
         }
 
         .filter-btn {
-            padding: 10px 20px;
+            padding: 8px 16px;
             border: none;
-            border-radius: 25px;
-            background: #3498db;
-            color: white;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #2c3e50;
             cursor: pointer;
             transition: all 0.3s ease;
             font-weight: 500;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            font-size: 0.9em;
         }
 
         .filter-btn:hover {
-            background: #2980b9;
+            background: #3498db;
+            color: white;
             transform: translateY(-2px);
             box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
         }
 
         .filter-btn.active {
             background: #e74c3c;
-        }
-
-        .npa-tree {
-            display: flex;
-            flex-direction: column;
-            gap: 30px;
-        }
-
-        .level {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            position: relative;
-        }
-
-        .level-title {
-            font-size: 1.4em;
-            font-weight: 600;
-            color: #2c3e50;
-            margin-bottom: 20px;
-            padding: 10px 20px;
-            background: rgba(52, 152, 219, 0.1);
-            border-radius: 20px;
-        }
-
-        .nodes {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 20px;
-            max-width: 100%;
-        }
-
-        .node {
-            background: white;
-            border-radius: 15px;
-            padding: 20px;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
-            cursor: pointer;
-            transition: all 0.3s ease;
-            border-left: 5px solid #3498db;
-            max-width: 300px;
-            position: relative;
-        }
-
-        .node:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
-            border-left-color: #e74c3c;
-        }
-
-        .node.constitution {
-            border-left-color: #e74c3c;
-            background: linear-gradient(135deg, #fff 0%, #ffebee 100%);
-        }
-
-        .node.federal-law {
-            border-left-color: #9b59b6;
-            background: linear-gradient(135deg, #fff 0%, #f3e5f5 100%);
-        }
-
-        .node.government {
-            border-left-color: #f39c12;
-            background: linear-gradient(135deg, #fff 0%, #fff8e1 100%);
-        }
-
-        .node.fstek {
-            border-left-color: #27ae60;
-            background: linear-gradient(135deg, #fff 0%, #e8f5e8 100%);
-        }
-
-        .node.departmental {
-            border-left-color: #34495e;
-            background: linear-gradient(135deg, #fff 0%, #ecf0f1 100%);
-        }
-
-        .node-title {
-            font-weight: 600;
-            color: #2c3e50;
-            margin-bottom: 8px;
-            font-size: 1.1em;
-        }
-
-        .node-description {
-            color: #7f8c8d;
-            font-size: 0.9em;
-            line-height: 1.4;
-        }
-
-        .node-number {
-            position: absolute;
-            top: -10px;
-            right: -10px;
-            background: #e74c3c;
             color: white;
-            border-radius: 50%;
-            width: 30px;
-            height: 30px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.8em;
-            font-weight: bold;
         }
 
-        .connections {
+        .map-container {
+            position: relative;
+            padding: 20px;
+            min-height: 2500px;
+            overflow: visible;
+            margin-bottom: 100px;
+        }
+
+        .connections-canvas {
             position: absolute;
             top: 0;
             left: 0;
@@ -192,29 +96,160 @@
             z-index: 1;
         }
 
-        .connection-line {
-            stroke: #bdc3c7;
-            stroke-width: 2;
-            fill: none;
-            opacity: 0.6;
-            transition: all 0.3s ease;
+        .npa-tree {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding-bottom: 150px;
         }
 
-        .node.active .connection-line {
-            stroke: #e74c3c;
-            stroke-width: 3;
-            opacity: 1;
+        .level {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .level-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .nodes {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            max-width: 100%;
+        }
+
+        .node {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid #3498db;
+            max-width: 280px;
+            min-width: 250px;
+            position: relative;
+            backdrop-filter: blur(10px);
+        }
+
+        .node:hover {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+            border-left-color: #e74c3c;
+            z-index: 10;
+        }
+
+        .node.constitution {
+            border-left-color: #e74c3c;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 235, 238, 0.95) 100%);
+        }
+
+        .node.federal-law {
+            border-left-color: #9b59b6;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(243, 229, 245, 0.95) 100%);
+        }
+
+        .node.presidential-decree {
+            border-left-color: #e67e22;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(254, 244, 230, 0.95) 100%);
+        }
+
+        .node.government {
+            border-left-color: #f39c12;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 248, 225, 0.95) 100%);
+        }
+
+        .node.fstek {
+            border-left-color: #27ae60;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(232, 245, 232, 0.95) 100%);
+        }
+
+        .node.departmental {
+            border-left-color: #34495e;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(236, 240, 241, 0.95) 100%);
+        }
+
+        .node.standards {
+            border-left-color: #8e44ad;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 243, 251, 0.95) 100%);
+        }
+
+        .node.selected {
+            border: 3px solid #e74c3c;
+            box-shadow: 0 0 20px rgba(231, 76, 60, 0.5);
+        }
+
+        .node-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+            line-height: 1.3;
+        }
+
+        .node-description {
+            color: #7f8c8d;
+            font-size: 0.8em;
+            line-height: 1.3;
+        }
+
+        /* Маркировки актуальности */
+        .status-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            font-size: 0.7em;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .status-new {
+            background: #2ecc71;
+            color: white;
+        }
+
+        .status-updated {
+            background: #f39c12;
+            color: white;
+        }
+
+        .status-will-be-replaced {
+            background: #e67e22;
+            color: white;
+        }
+
+        .status-outdated {
+            background: #95a5a6;
+            color: white;
         }
 
         .sidebar {
             position: fixed;
-            right: -400px;
+            right: -450px;
             top: 0;
-            width: 400px;
+            width: 450px;
             height: 100vh;
-            background: white;
-            box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
-            transition: right 0.3s ease;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(15px);
+            box-shadow: -5px 0 25px rgba(0, 0, 0, 0.2);
+            transition: right 0.4s ease;
             z-index: 1000;
             overflow-y: auto;
             padding: 30px;
@@ -226,11 +261,20 @@
 
         .sidebar-header {
             display: flex;
-            justify-content: between;
-            align-items: center;
-            margin-bottom: 20px;
-            padding-bottom: 15px;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
             border-bottom: 2px solid #ecf0f1;
+        }
+
+        .sidebar-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #2c3e50;
+            line-height: 1.3;
+            flex: 1;
+            margin-right: 15px;
         }
 
         .close-btn {
@@ -242,19 +286,26 @@
             height: 35px;
             cursor: pointer;
             font-size: 1.2em;
-            margin-left: auto;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .close-btn:hover {
+            background: #c0392b;
+            transform: scale(1.1);
         }
 
         .lna-section {
-            margin-top: 20px;
+            margin-bottom: 20px;
         }
 
         .lna-section h3 {
             color: #2c3e50;
-            margin-bottom: 15px;
-            padding: 10px;
-            background: #ecf0f1;
-            border-radius: 8px;
+            margin-bottom: 12px;
+            padding: 10px 12px;
+            background: linear-gradient(135deg, #ecf0f1, #d5dbdb);
+            border-radius: 6px;
+            font-size: 1em;
         }
 
         .lna-list {
@@ -263,40 +314,86 @@
         }
 
         .lna-list li {
-            padding: 8px 15px;
-            margin: 5px 0;
-            background: #f8f9fa;
-            border-radius: 5px;
+            padding: 8px 12px;
+            margin: 6px 0;
+            background: rgba(248, 249, 250, 0.8);
+            border-radius: 6px;
             border-left: 3px solid #3498db;
+            transition: all 0.2s ease;
+            line-height: 1.3;
+            font-size: 0.9em;
+        }
+
+        .lna-list li:hover {
+            background: rgba(52, 152, 219, 0.1);
+            border-left-color: #2980b9;
+            transform: translateX(3px);
         }
 
         .legend {
-            position: fixed;
-            bottom: 20px;
+            position: absolute;
+            top: 120px;
             left: 20px;
-            background: rgba(255, 255, 255, 0.95);
-            padding: 20px;
-            border-radius: 15px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-            max-width: 300px;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            max-width: 220px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            z-index: 50;
         }
 
         .legend h4 {
-            margin-bottom: 15px;
+            margin-bottom: 8px;
             color: #2c3e50;
+            font-size: 0.9em;
+            text-align: center;
         }
 
         .legend-item {
             display: flex;
             align-items: center;
-            margin: 8px 0;
+            margin: 4px 0;
+            font-size: 0.75em;
         }
 
         .legend-color {
-            width: 20px;
-            height: 4px;
-            margin-right: 10px;
+            width: 14px;
+            height: 3px;
+            margin-right: 6px;
             border-radius: 2px;
+            flex-shrink: 0;
+        }
+
+        .search-section {
+            margin: 20px 20px 20px 280px;
+            text-align: center;
+        }
+
+        .search-input {
+            padding: 10px 18px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 0.9em;
+            width: 280px;
+            max-width: 90%;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .connections-info {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 3px solid #3498db;
         }
 
         @media (max-width: 768px) {
@@ -307,138 +404,513 @@
             
             .legend {
                 position: relative;
-                bottom: auto;
+                top: auto;
                 left: auto;
-                margin: 20px auto;
+                margin: 15px auto;
+                max-width: 280px;
             }
+
+            .controls {
+                margin: 20px;
+            }
+
+            .search-section {
+                margin: 20px;
+            }
+
+            .node {
+                min-width: 220px;
+                max-width: 270px;
+            }
+
+            .search-input {
+                width: 220px;
+            }
+        }
+
+        .highlight {
+            background: rgba(255, 193, 7, 0.3) !important;
+            border-color: #ffc107 !important;
+        }
+
+        .connection-line {
+            stroke: rgba(52, 152, 219, 0.4);
+            stroke-width: 2;
+            fill: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            marker-end: url(#arrowhead);
+        }
+
+        .connection-line.visible {
+            opacity: 1;
+        }
+
+        .connection-line.highlighted {
+            stroke: #e74c3c;
+            stroke-width: 3;
+            opacity: 1;
+        }
+
+        /* Стили для стрелок */
+        .arrow-marker {
+            fill: rgba(52, 152, 219, 0.6);
+        }
+
+        .arrow-marker.highlighted {
+            fill: #e74c3c;
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>Карта нормативных правовых актов</h1>
-            <p>Информационная безопасность Российской Федерации</p>
-        </div>
+    <div class="header">
+        <h1>Карта взаимосвязей нормативных правовых актов</h1>
+        <p>Информационная безопасность Российской Федерации (актуальные документы)</p>
+    </div>
 
-        <div class="map-container">
-            <div class="controls">
-                <button class="filter-btn active" data-filter="all">Все НПА</button>
-                <button class="filter-btn" data-filter="personal-data">Персональные данные</button>
-                <button class="filter-btn" data-filter="kii">КИИ</button>
-                <button class="filter-btn" data-filter="gis">ГИС</button>
+    <div class="search-section">
+        <input type="text" class="search-input" placeholder="Поиск НПА..." id="searchInput">
+    </div>
+
+    <div class="controls">
+        <button class="filter-btn active" data-filter="all">Все НПА</button>
+        <button class="filter-btn" data-filter="personal-data">Персональные данные</button>
+        <button class="filter-btn" data-filter="kii">КИИ</button>
+        <button class="filter-btn" data-filter="gis">ГИС</button>
+        <button class="filter-btn" data-filter="state-secret">Гостайна</button>
+        <button class="filter-btn" data-filter="commercial-secret">Комтайна</button>
+        <button class="filter-btn" data-filter="skzi">СКЗИ</button>
+        <button class="filter-btn" data-filter="certification">Сертификация</button>
+        <button class="filter-btn" data-filter="connections">Показать связи</button>
+    </div>
+
+    <div class="map-container">
+        <svg class="connections-canvas" id="connectionsCanvas">
+            <defs>
+                <marker id="arrowhead" markerWidth="10" markerHeight="7" 
+                        refX="0" refY="3.5" orient="auto">
+                    <polygon points="0 0, 10 3.5, 0 7" class="arrow-marker" />
+                </marker>
+                <marker id="arrowhead-highlighted" markerWidth="10" markerHeight="7" 
+                        refX="0" refY="3.5" orient="auto">
+                    <polygon points="0 0, 10 3.5, 0 7" class="arrow-marker highlighted" />
+                </marker>
+            </defs>
+        </svg>
+        
+        <!-- Легенда -->
+        <div class="legend">
+            <h4>Легенда</h4>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #e74c3c;"></div>
+                <span>Конституционный уровень</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #9b59b6;"></div>
+                <span>Федеральные законы</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #e67e22;"></div>
+                <span>Указы Президента</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #f39c12;"></div>
+                <span>Постановления Правительства</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #27ae60;"></div>
+                <span>ФСТЭК и ФСБ</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #34495e;"></div>
+                <span>Ведомственные акты</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #8e44ad;"></div>
+                <span>Стандарты (ГОСТы)</span>
+            </div>
+        </div>
+        
+        <div class="npa-tree">
+            <!-- Уровень 1: Конституция -->
+            <div class="level">
+                <div class="level-title">Конституционный уровень</div>
+                <div class="nodes">
+                    <div class="node constitution" data-type="constitution" data-category="all" data-id="const-rf">
+                        <div class="node-title">Конституция РФ</div>
+                        <div class="node-description">Основной закон Российской Федерации, устанавливающий основы правового регулирования информационной безопасности</div>
+                    </div>
+                </div>
             </div>
 
-            <div class="npa-tree">
-                <!-- Уровень 1: Конституция -->
-                <div class="level">
-                    <div class="level-title">Конституционный уровень</div>
-                    <div class="nodes">
-                        <div class="node constitution" data-type="constitution" data-category="all">
-                            <div class="node-number">1</div>
-                            <div class="node-title">Конституция РФ</div>
-                            <div class="node-description">Основной закон Российской Федерации</div>
-                        </div>
+            <!-- Уровень 2: Федеральные законы -->
+            <div class="level">
+                <div class="level-title">Федеральные законы</div>
+                <div class="nodes">
+                    <div class="node federal-law" data-type="federal-law" data-category="all personal-data gis kii" data-id="fz-149">
+                        <div class="status-badge status-updated">ОБН</div>
+                        <div class="node-title">ФЗ №149 от 27.07.2006</div>
+                        <div class="node-description">«Об информации, информационных технологиях и о защите информации» - базовый закон в сфере ИБ (обновлен 23.11.2024)</div>
+                    </div>
+                    
+                    <div class="node federal-law" data-type="federal-law" data-category="personal-data" data-id="fz-152">
+                        <div class="status-badge status-updated">ОБН</div>
+                        <div class="node-title">ФЗ №152 от 27.07.2006</div>
+                        <div class="node-description">«О персональных данных» (ред. от 08.08.2024, изм. с 30.05.2025)</div>
+                    </div>
+                    
+                    <div class="node federal-law" data-type="federal-law" data-category="kii" data-id="fz-187">
+                        <div class="node-title">ФЗ №187 от 26.07.2017</div>
+                        <div class="node-description">«О безопасности критической информационной инфраструктуры Российской Федерации»</div>
+                    </div>
+                    
+                    <div class="node federal-law" data-type="federal-law" data-category="state-secret" data-id="fz-5485">
+                        <div class="node-title">ФЗ №5485-1 от 21.07.1993</div>
+                        <div class="node-description">«О государственной тайне» - правовые основы отнесения сведений к гостайне и их защиты</div>
+                    </div>
+                    
+                    <div class="node federal-law" data-type="federal-law" data-category="commercial-secret" data-id="fz-98">
+                        <div class="node-title">ФЗ №98 от 29.07.2004</div>
+                        <div class="node-description">«О коммерческой тайне» - правовой режим защиты коммерческой тайны</div>
+                    </div>
+                    
+                    <div class="node federal-law" data-type="federal-law" data-category="skzi certification" data-id="fz-63">
+                        <div class="node-title">ФЗ №63 от 06.04.2011</div>
+                        <div class="node-description">«Об электронной подписи» - правовые основы использования электронной подписи</div>
+                    </div>
+                    
+                    <div class="node federal-law" data-type="federal-law" data-category="certification" data-id="fz-99">
+                        <div class="node-title">ФЗ №99 от 04.05.2011</div>
+                        <div class="node-description">«О лицензировании отдельных видов деятельности» - основы лицензирования в сфере ИБ</div>
                     </div>
                 </div>
+            </div>
 
-                <!-- Уровень 2: Базовые ФЗ -->
-                <div class="level">
-                    <div class="level-title">Федеральные законы (базовые)</div>
-                    <div class="nodes">
-                        <div class="node federal-law" data-type="federal-law" data-category="all personal-data gis kii">
-                            <div class="node-number">2</div>
-                            <div class="node-title">149-ФЗ</div>
-                            <div class="node-description">«Об информации, информационных технологиях и о защите информации»</div>
-                        </div>
+            <!-- Уровень 3: Указы Президента -->
+            <div class="level">
+                <div class="level-title">Указы Президента РФ</div>
+                <div class="nodes">
+                    <div class="node presidential-decree" data-type="presidential-decree" data-category="all" data-id="ukaz-351">
+                        <div class="node-title">Указ Президента №351 от 17.03.2008</div>
+                        <div class="node-description">«О мерах по обеспечению информационной безопасности РФ при использовании информационно-телекоммуникационных сетей международного информационного обмена»</div>
+                    </div>
+                    
+                    <div class="node presidential-decree" data-type="presidential-decree" data-category="commercial-secret" data-id="ukaz-188">
+                        <div class="node-title">Указ Президента №188 от 06.03.1997</div>
+                        <div class="node-description">«Об утверждении перечня сведений конфиденциального характера» - перечень информации ограниченного доступа</div>
                     </div>
                 </div>
+            </div>
 
-                <!-- Уровень 3: Специальные ФЗ -->
-                <div class="level">
-                    <div class="level-title">Федеральные законы (специальные)</div>
-                    <div class="nodes">
-                        <div class="node federal-law" data-type="federal-law" data-category="personal-data">
-                            <div class="node-number">3</div>
-                            <div class="node-title">152-ФЗ</div>
-                            <div class="node-description">«О персональных данных»</div>
-                        </div>
-                        <div class="node federal-law" data-type="federal-law" data-category="kii">
-                            <div class="node-number">4</div>
-                            <div class="node-title">187-ФЗ</div>
-                            <div class="node-description">«О безопасности критической информационной инфраструктуры РФ»</div>
-                        </div>
-                        <div class="node federal-law" data-type="federal-law" data-category="personal-data">
-                            <div class="node-number">5</div>
-                            <div class="node-title">160-ФЗ</div>
-                            <div class="node-description">«О ратификации Конвенции Совета Европы о защите физических лиц...»</div>
-                        </div>
+            <!-- Уровень 4: Постановления Правительства -->
+            <div class="level">
+                <div class="level-title">Постановления Правительства РФ</div>
+                <div class="nodes">
+                    <!-- Персональные данные -->
+                    <div class="node government" data-type="government" data-category="personal-data" data-id="pp-1119">
+                        <div class="node-title">ПП РФ №1119 от 01.11.2012</div>
+                        <div class="node-description">«Об утверждении требований к защите персональных данных при их обработке в информационных системах персональных данных»</div>
+                    </div>
+                    
+                    <div class="node government" data-type="government" data-category="personal-data" data-id="pp-512">
+                        <div class="status-badge status-updated">ОБН</div>
+                        <div class="node-title">ПП РФ №512 от 06.07.2008</div>
+                        <div class="node-description">«Об утверждении требований к материальным носителям биометрических персональных данных» (с изм. от 27.12.2012)</div>
+                    </div>
+                    
+                    <div class="node government" data-type="government" data-category="personal-data" data-id="pp-211">
+                        <div class="node-title">ПП РФ №211 от 21.03.2012</div>
+                        <div class="node-description">«Об утверждении перечня мер для операторов персональных данных»</div>
+                    </div>
+                    
+                    <div class="node government" data-type="government" data-category="personal-data" data-id="pp-687">
+                        <div class="node-title">ПП РФ №687 от 15.09.2008</div>
+                        <div class="node-description">«Об утверждении Положения об особенностях обработки персональных данных без использования средств автоматизации»</div>
+                    </div>
+                    
+                    <!-- ГИС -->
+                    <div class="node government" data-type="government" data-category="gis" data-id="pp-676">
+                        <div class="node-title">ПП РФ №676 от 06.07.2015</div>
+                        <div class="node-description">«О требованиях к порядку создания государственных информационных систем»</div>
+                    </div>
+                    
+                    <!-- Лицензирование -->
+                    <div class="node government" data-type="government" data-category="certification commercial-secret" data-id="pp-79">
+                        <div class="status-badge status-updated">ОБН</div>
+                        <div class="node-title">ПП РФ №79 от 03.02.2012</div>
+                        <div class="node-description">«О лицензировании деятельности по технической защите конфиденциальной информации» (с изм. от 30.11.2020)</div>
+                    </div>
+                    
+                    <div class="node government" data-type="government" data-category="skzi certification" data-id="pp-313">
+                        <div class="node-title">ПП РФ №313 от 16.04.2012</div>
+                        <div class="node-description">«Об утверждении Положения о лицензировании деятельности по разработке, производству, распространению СКЗИ»</div>
+                    </div>
+                    
+                    <div class="node government" data-type="government" data-category="state-secret certification" data-id="pp-333">
+                        <div class="node-title">ПП РФ №333 от 15.04.1995</div>
+                        <div class="node-description">«Положение о лицензировании деятельности по защите государственной тайны»</div>
+                    </div>
+                    
+                    <!-- Электронная подпись -->
+                    <div class="node government" data-type="government" data-category="skzi" data-id="pp-111">
+                        <div class="node-title">ПП РФ №111 от 09.02.2012</div>
+                        <div class="node-description">«Об электронной подписи, используемой органами исполнительной власти»</div>
                     </div>
                 </div>
+            </div>
 
-                <!-- Уровень 4: Постановления Правительства -->
-                <div class="level">
-                    <div class="level-title">Постановления Правительства РФ</div>
-                    <div class="nodes">
-                        <div class="node government" data-type="government" data-category="personal-data">
-                            <div class="node-number">6</div>
-                            <div class="node-title">ПП РФ №1119</div>
-                            <div class="node-description">«Об утверждении требований к защите персональных данных...»</div>
-                        </div>
-                        <div class="node government" data-type="government" data-category="personal-data">
-                            <div class="node-number">7</div>
-                            <div class="node-title">ПП РФ №687</div>
-                            <div class="node-description">«Об утверждении положения об особенностях обработки ПДн...»</div>
-                        </div>
-                        <div class="node government" data-type="government" data-category="personal-data">
-                            <div class="node-number">8</div>
-                            <div class="node-title">ПП РФ №211</div>
-                            <div class="node-description">«Об утверждении перечня мер...»</div>
-                        </div>
+            <!-- Уровень 5: Нормативные акты ФСТЭК России и ФСБ России -->
+            <div class="level">
+                <div class="level-title">Нормативные акты ФСТЭК России и ФСБ России</div>
+                <div class="nodes">
+                    <!-- ФСТЭК - Общие требования -->
+                    <div class="node fstek" data-type="fstek" data-category="all" data-id="fstek-76">
+                        <div class="status-badge status-updated">ОБН</div>
+                        <div class="node-title">Приказ ФСТЭК №76 от 02.06.2020</div>
+                        <div class="node-description">«Требования по безопасности информации» (дополнен Приказом №64 от 14.04.2023)</div>
+                    </div>
+
+                    <!-- ФСТЭК - Персональные данные -->
+                    <div class="node fstek" data-type="fstek" data-category="personal-data" data-id="fstek-21">
+                        <div class="status-badge status-updated">ОБН</div>
+                        <div class="node-title">Приказ ФСТЭК №21 от 18.02.2013</div>
+                        <div class="node-description">«Состав и содержание организационных и технических мер по обеспечению безопасности персональных данных» (ред. от 14.05.2020)</div>
+                    </div>
+                    
+                    <!-- ФСТЭК - ГИС -->
+                    <div class="node fstek" data-type="fstek" data-category="gis" data-id="fstek-17">
+                        <div class="status-badge status-will-be-replaced">ЗАМЕНА</div>
+                        <div class="node-title">Приказ ФСТЭК №17 от 11.02.2013</div>
+                        <div class="node-description">«Требования о защите информации в ГИС» (действует до 01.03.2026, заменяется Приказом №117)</div>
+                    </div>
+                    
+                    <div class="node fstek" data-type="fstek" data-category="gis" data-id="fstek-117-new">
+                        <div class="status-badge status-new">НОВЫЙ</div>
+                        <div class="node-title">🆕 Приказ ФСТЭК №117 от 11.04.2025</div>
+                        <div class="node-description">«Требования к защите информации в ГИС и иных ИС госорганов» (вступает 01.03.2026, заменяет №17)</div>
+                    </div>
+                    
+                    <!-- ФСТЭК - КИИ -->
+                    <div class="node fstek" data-type="fstek" data-category="kii" data-id="fstek-235">
+                        <div class="status-badge status-updated">ОБН</div>
+                        <div class="node-title">Приказ ФСТЭК №235 от 21.12.2017</div>
+                        <div class="node-description">«Требования к созданию систем безопасности значимых объектов КИИ» (изм. от 20.04.2023)</div>
+                    </div>
+                    
+                    <div class="node fstek" data-type="fstek" data-category="kii" data-id="fstek-239">
+                        <div class="status-badge status-updated">ОБН</div>
+                        <div class="node-title">Приказ ФСТЭК №239 от 25.12.2017</div>
+                        <div class="node-description">«Требования по обеспечению безопасности значимых объектов КИИ» (изм. от 28.08.2024)</div>
+                    </div>
+                    
+                    <!-- ФСТЭК - Аттестация и сертификация -->
+                    <div class="node fstek" data-type="fstek" data-category="certification" data-id="fstek-77">
+                        <div class="node-title">Приказ ФСТЭК №77 от 29.04.2021</div>
+                        <div class="node-description">«Порядок организации и проведения работ по аттестации объектов информатизации»</div>
+                    </div>
+                    
+                    <div class="node fstek" data-type="fstek" data-category="state-secret certification" data-id="fstek-110">
+                        <div class="node-title">Приказ ФСТЭК №110 от 28.09.2020</div>
+                        <div class="node-description">«Порядок организации аттестации объектов информатизации на соответствие требованиям о защите государственной тайны»</div>
+                    </div>
+                    
+                    <div class="node fstek" data-type="fstek" data-category="certification" data-id="fstek-55">
+                        <div class="node-title">Приказ ФСТЭК №55 от 03.04.2018</div>
+                        <div class="node-description">«Положение о системе сертификации средств защиты информации»</div>
+                    </div>
+                    
+                    <!-- ФСТЭК - Методики и угрозы -->
+                    <div class="node fstek" data-type="fstek" data-category="all" data-id="metodika-ugr">
+                        <div class="status-badge status-new">НОВАЯ</div>
+                        <div class="node-title">Методика оценки угроз ФСТЭК</div>
+                        <div class="node-description">Методика оценки угроз безопасности информации (утв. ФСТЭК России 05.02.2021) - заменяет Базовую модель угроз 2008 года</div>
+                    </div>
+                    
+                    <div class="node fstek" data-type="fstek" data-category="personal-data" data-id="base-model-2008">
+                        <div class="status-badge status-outdated">УСТАР</div>
+                        <div class="node-title">Базовая модель угроз 2008</div>
+                        <div class="node-description">Базовая модель угроз безопасности персональных данных (утв. ФСТЭК 15.02.2008) - формально действует, но устарела</div>
+                    </div>
+                    
+                    <!-- ФСБ - СКЗИ -->
+                    <div class="node fstek" data-type="fstek" data-category="personal-data skzi" data-id="fsb-378">
+                        <div class="node-title">Приказ ФСБ №378 от 10.07.2014</div>
+                        <div class="node-description">«Состав и содержание мер по обеспечению безопасности персональных данных с использованием СКЗИ»</div>
+                    </div>
+                    
+                    <div class="node fstek" data-type="fstek" data-category="skzi" data-id="fsb-66">
+                        <div class="node-title">Приказ ФСБ №66 от 09.02.2005</div>
+                        <div class="node-description">«Об утверждении положения ПКЗ-2005» - порядок создания и эксплуатации криптографических средств</div>
+                    </div>
+                    
+                    <div class="node fstek" data-type="fstek" data-category="gis skzi" data-id="fsb-117-new">
+                        <div class="status-badge status-new">НОВЫЙ</div>
+                        <div class="node-title">🆕 Приказ ФСБ №117 от 18.03.2025</div>
+                        <div class="node-description">«Требования о защите информации в ГИС с использованием СКЗИ» (вступает 06.04.2025)</div>
+                    </div>
+                    
+                    <!-- Совместные приказы -->
+                    <div class="node fstek" data-type="fstek" data-category="all" data-id="joint-416-489">
+                        <div class="node-title">Совместный приказ ФСБ и ФСТЭК №416/489</div>
+                        <div class="node-description">«Об утверждении Требований о защите информации в ИС общего пользования» от 31.08.2010</div>
+                    </div>
+                    
+                    <!-- 8 Центр ФСБ -->
+                    <div class="node fstek" data-type="fstek" data-category="personal-data" data-id="metodika-8center">
+                        <div class="node-title">Методические документы 8 Центр ФСБ</div>
+                        <div class="node-description">Методические рекомендации по разработке НПА, определяющих угрозы безопасности персональных данных (№149/7/2/6-432 от 31.03.2015)</div>
                     </div>
                 </div>
+            </div>
 
-                <!-- Уровень 5: Приказы ФСТЭК -->
-                <div class="level">
-                    <div class="level-title">Нормативные акты ФСТЭК России</div>
-                    <div class="nodes">
-                        <div class="node fstek" data-type="fstek" data-category="personal-data">
-                            <div class="node-number">9</div>
-                            <div class="node-title">Приказ ФСТЭК №21</div>
-                            <div class="node-description">«Об утверждении состава и содержания организационных и технических мер...»</div>
-                        </div>
-                        <div class="node fstek" data-type="fstek" data-category="gis">
-                            <div class="node-number">10</div>
-                            <div class="node-title">Приказ ФСТЭК №17</div>
-                            <div class="node-description">«Об утверждении требований о защите информации в ГИС»</div>
-                        </div>
-                        <div class="node fstek" data-type="fstek" data-category="kii">
-                            <div class="node-number">11</div>
-                            <div class="node-title">Приказ ФСТЭК №31</div>
-                            <div class="node-description">«Об утверждении требований к обеспечению защиты информации в АСУ ТП...»</div>
-                        </div>
+            <!-- Уровень 6: Ведомственные нормативные акты -->
+            <div class="level">
+                <div class="level-title">Прочие ведомственные нормативные акты</div>
+                <div class="nodes">
+                    <!-- Роскомнадзор -->
+                    <div class="node departmental" data-type="departmental" data-category="personal-data" data-id="rkn-996">
+                        <div class="node-title">Приказ РКН №996 от 05.09.2013</div>
+                        <div class="node-description">«Об утверждении требований и методов по обезличиванию персональных данных»</div>
+                    </div>
+                    
+                    <div class="node departmental" data-type="departmental" data-category="personal-data" data-id="rkn-94">
+                        <div class="node-title">Приказ РКН №94 от 30.05.2017</div>
+                        <div class="node-description">«Методические рекомендации по уведомлению об обработке персональных данных»</div>
+                    </div>
+                    
+                    <div class="node departmental" data-type="departmental" data-category="personal-data" data-id="rkn-18">
+                        <div class="node-title">Приказ РКН №18 от 24.02.2021</div>
+                        <div class="node-description">«Требования к содержанию согласия на обработку ПДн для распространения»</div>
+                    </div>
+                    
+                    <div class="node departmental" data-type="departmental" data-category="personal-data" data-id="rkn-178">
+                        <div class="node-title">Приказ РКН №178 от 27.12.2018</div>
+                        <div class="node-description">«Методика определения размера вреда, причиненного субъектам персональных данных»</div>
+                    </div>
+                    
+                    <div class="node departmental" data-type="departmental" data-category="personal-data" data-id="rkn-253">
+                        <div class="node-title">Приказ РКН №253 от 18.10.2021</div>
+                        <div class="node-description">«Об утверждении проверочных листов для контроля за обработкой персональных данных»</div>
+                    </div>
+                    
+                    <!-- Гостехкомиссия / исторические документы -->
+                    <div class="node departmental" data-type="departmental" data-category="certification commercial-secret" data-id="str-k">
+                        <div class="node-title">СТР-К (Решение Коллегии Гостехкомиссии)</div>
+                        <div class="node-description">«Специальные требования и рекомендации по технической защите конфиденциальной информации»</div>
+                    </div>
+                    
+                    <!-- Минкомсвязи -->
+                    <div class="node departmental" data-type="departmental" data-category="all" data-id="minkomsv">
+                        <div class="node-title">Приказы Минкомсвязи России</div>
+                        <div class="node-description">№373 от 20.07.2017 и другие нормативные акты в сфере информационных технологий и связи</div>
                     </div>
                 </div>
+            </div>
 
-                <!-- Уровень 6: Ведомственные приказы -->
-                <div class="level">
-                    <div class="level-title">Ведомственные нормативные акты</div>
-                    <div class="nodes">
-                        <div class="node departmental" data-type="departmental" data-category="personal-data">
-                            <div class="node-number">12</div>
-                            <div class="node-title">Приказы Роскомнадзора</div>
-                            <div class="node-description">Требования к обезличиванию, согласие на обработку, формы уведомлений</div>
-                        </div>
-                        <div class="node departmental" data-type="departmental" data-category="personal-data">
-                            <div class="node-number">13</div>
-                            <div class="node-title">Требования ФСБ</div>
-                            <div class="node-description">Методические рекомендации по организации защиты информации</div>
-                        </div>
-                        <div class="node departmental" data-type="departmental" data-category="personal-data">
-                            <div class="node-number">14</div>
-                            <div class="node-title">Приказы Минкомсвязи</div>
-                            <div class="node-description">Регулирование в сфере информационных технологий</div>
-                        </div>
+            <!-- Уровень 7: Стандарты (ГОСТы) - только действующие -->
+            <div class="level">
+                <div class="level-title">Национальные стандарты (ГОСТы)</div>
+                <div class="nodes">
+                    <!-- Персональные данные -->
+                    <div class="node standards" data-type="standards" data-category="personal-data" data-id="gost-59407">
+                        <div class="node-title">ГОСТ Р 59407-2021</div>
+                        <div class="node-description">«Защита информации. Базовая архитектура защиты персональных данных»</div>
+                    </div>
+                    
+                    <!-- Проектирование АС (действующие) -->
+                    <div class="node standards" data-type="standards" data-category="all gis" data-id="gost-34602-2020">
+                        <div class="status-badge status-new">НОВЫЙ</div>
+                        <div class="node-title">ГОСТ 34.602-2020</div>
+                        <div class="node-description">«Техническое задание на создание автоматизированной системы» (заменил ГОСТ 34.602-89 с 01.01.2022)</div>
+                    </div>
+                    
+                    <div class="node standards" data-type="standards" data-category="all gis" data-id="gost-34601">
+                        <div class="node-title">ГОСТ 34.601-90</div>
+                        <div class="node-description">«Автоматизированные системы. Стадии создания»</div>
+                    </div>
+                    
+                    <div class="node standards" data-type="standards" data-category="all gis" data-id="gost-34201-2020">
+                        <div class="status-badge status-new">НОВЫЙ</div>
+                        <div class="node-title">ГОСТ 34.201-2020</div>
+                        <div class="node-description">«Виды, комплектность и обозначения документов при создании автоматизированных систем» (заменил ГОСТ 34.201-89)</div>
+                    </div>
+                    
+                    <!-- Защищенные системы -->
+                    <div class="node standards" data-type="standards" data-category="certification all" data-id="gost-51583">
+                        <div class="node-title">ГОСТ Р 51583-2014</div>
+                        <div class="node-description">«Защита информации. Порядок создания автоматизированных систем в защищенном исполнении»</div>
+                    </div>
+                    
+                    <div class="node standards" data-type="standards" data-category="all" data-id="gost-34603">
+                        <div class="node-title">ГОСТ 34.603</div>
+                        <div class="node-description">«Виды испытаний автоматизированных систем»</div>
+                    </div>
+                    
+                    <!-- Аттестация -->
+                    <div class="node standards" data-type="standards" data-category="certification" data-id="gost-0043">
+                        <div class="node-title">ГОСТ РО 0043-004-2013</div>
+                        <div class="node-description">«Защита информации. Аттестация объектов информатизации»</div>
+                    </div>
+                    
+                    <!-- Новые стандарты -->
+                    <div class="node standards" data-type="standards" data-category="all" data-id="gost-59792">
+                        <div class="status-badge status-new">НОВЫЙ</div>
+                        <div class="node-title">ГОСТ Р 59792-2021</div>
+                        <div class="node-description">Стандарт в области информационной безопасности (действует с 30.04.2022)</div>
+                    </div>
+                    
+                    <div class="node standards" data-type="standards" data-category="all" data-id="gost-59795">
+                        <div class="status-badge status-new">НОВЫЙ</div>
+                        <div class="node-title">ГОСТ Р 59795-2021</div>
+                        <div class="node-description">Заменил РД 50-34.698-90 «Методические указания. Автоматизированные системы. Требования к содержанию документов»</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Уровень 8: Руководящие документы и информационные сообщения (действующие) -->
+            <div class="level">
+                <div class="level-title">Руководящие документы и информационные сообщения</div>
+                <div class="nodes">
+                    <!-- Руководящие документы Гостехкомиссии (действующие) -->
+                    <div class="node departmental" data-type="departmental" data-category="certification all" data-id="rd-as">
+                        <div class="node-title">РД «Автоматизированные системы»</div>
+                        <div class="node-description">Руководящий документ «Автоматизированные системы. Защита от несанкционированного доступа к информации» (Гостехкомиссия, 1992)</div>
+                    </div>
+                    
+                    <div class="node departmental" data-type="departmental" data-category="certification" data-id="rd-svt">
+                        <div class="node-title">РД «Средства вычислительной техники»</div>
+                        <div class="node-description">Руководящий документ по классам защищенности средств вычислительной техники (утв. 30.03.1992)</div>
+                    </div>
+                    
+                    <div class="node departmental" data-type="departmental" data-category="certification" data-id="rd-nsd">
+                        <div class="node-title">РД «Защита от НСД, Часть 1»</div>
+                        <div class="node-description">Руководящий документ «Защита от несанкционированного доступа к информации Часть 1» (утв. 04.06.1999 №114)</div>
+                    </div>
+                    
+                    <!-- Информационные сообщения ФСТЭК (действующие) -->
+                    <div class="node departmental" data-type="departmental" data-category="certification" data-id="info-me">
+                        <div class="node-title">Инфсообщение о МЭ</div>
+                        <div class="node-description">«Об утверждении требований к межсетевым экранам» от 28.04.2016 №240/24/1986</div>
+                    </div>
+                    
+                    <div class="node departmental" data-type="departmental" data-category="certification" data-id="info-avz">
+                        <div class="node-title">Инфсообщение об АВЗ</div>
+                        <div class="node-description">«Об утверждении требований к средствам антивирусной защиты»</div>
+                    </div>
+                    
+                    <div class="node departmental" data-type="departmental" data-category="certification" data-id="info-sdz">
+                        <div class="node-title">Инфсообщение о СДЗ</div>
+                        <div class="node-description">«Об утверждении требований к средствам доверенной загрузки» от 06.02.2014 №240/24/405</div>
+                    </div>
+                    
+                    <div class="node departmental" data-type="departmental" data-category="certification" data-id="info-skn">
+                        <div class="node-title">Инфсообщение о СКН</div>
+                        <div class="node-description">«Требования к средствам контроля съемных машинных носителей информации» от 24.12.2014 №240/24/4918</div>
+                    </div>
+                    
+                    <div class="node departmental" data-type="departmental" data-category="certification" data-id="info-os">
+                        <div class="node-title">Инфсообщение об ОС</div>
+                        <div class="node-description">«Об утверждении методических документов, содержащих профили защиты операционных систем»</div>
                     </div>
                 </div>
             </div>
@@ -448,7 +920,7 @@
     <!-- Боковая панель для ЛНА -->
     <div class="sidebar" id="sidebar">
         <div class="sidebar-header">
-            <h3 id="sidebar-title">Детали НПА</h3>
+            <div class="sidebar-title" id="sidebar-title">Детали НПА</div>
             <button class="close-btn" onclick="closeSidebar()">×</button>
         </div>
         <div id="sidebar-content">
@@ -456,272 +928,137 @@
         </div>
     </div>
 
-    <!-- Легенда -->
-    <div class="legend">
-        <h4>Легенда</h4>
-        <div class="legend-item">
-            <div class="legend-color" style="background: #e74c3c;"></div>
-            <span>Конституционный уровень</span>
-        </div>
-        <div class="legend-item">
-            <div class="legend-color" style="background: #9b59b6;"></div>
-            <span>Федеральные законы</span>
-        </div>
-        <div class="legend-item">
-            <div class="legend-color" style="background: #f39c12;"></div>
-            <span>Постановления Правительства</span>
-        </div>
-        <div class="legend-item">
-            <div class="legend-color" style="background: #27ae60;"></div>
-            <span>Нормативные акты ФСТЭК</span>
-        </div>
-        <div class="legend-item">
-            <div class="legend-color" style="background: #34495e;"></div>
-            <span>Ведомственные акты</span>
-        </div>
-    </div>
-
     <script>
+        // Данные о связях между НПА
+        const connections = [
+            // Конституция -> Федеральные законы
+            { from: 'const-rf', to: 'fz-149' },
+            { from: 'const-rf', to: 'fz-152' },
+            { from: 'const-rf', to: 'fz-187' },
+            { from: 'const-rf', to: 'fz-5485' },
+            
+            // ФЗ-149 -> все остальные
+            { from: 'fz-149', to: 'ukaz-351' },
+            { from: 'fz-149', to: 'pp-676' },
+            { from: 'fz-149', to: 'fstek-76' },
+            
+            // ФЗ-152 -> ПДн документы
+            { from: 'fz-152', to: 'pp-1119' },
+            { from: 'fz-152', to: 'pp-512' },
+            { from: 'fz-152', to: 'pp-211' },
+            { from: 'fz-152', to: 'pp-687' },
+            { from: 'fz-152', to: 'fstek-21' },
+            { from: 'fz-152', to: 'fsb-378' },
+            { from: 'fz-152', to: 'rkn-996' },
+            
+            // ФЗ-187 -> КИИ документы
+            { from: 'fz-187', to: 'fstek-235' },
+            { from: 'fz-187', to: 'fstek-239' },
+            
+            // ГИС цепочка
+            { from: 'pp-676', to: 'fstek-17' },
+            { from: 'fstek-17', to: 'fstek-117-new' },
+            { from: 'pp-676', to: 'fsb-117-new' },
+            
+            // Сертификация и лицензирование
+            { from: 'fz-99', to: 'pp-79' },
+            { from: 'fz-99', to: 'pp-313' },
+            { from: 'fz-99', to: 'pp-333' },
+            { from: 'pp-313', to: 'fsb-66' },
+            
+            // Аттестация
+            { from: 'fstek-76', to: 'fstek-77' },
+            { from: 'fz-5485', to: 'fstek-110' },
+            
+            // Стандарты
+            { from: 'fstek-77', to: 'gost-0043' },
+            { from: 'pp-676', to: 'gost-34602-2020' },
+            { from: 'fstek-21', to: 'gost-59407' },
+            
+            // Замещение документов
+            { from: 'metodika-ugr', to: 'base-model-2008' }
+        ];
+
         // Данные о ЛНА для каждого НПА
         const lnaData = {
             'Конституция РФ': {
-                description: 'Основной закон Российской Федерации, устанавливающий принципы защиты информации и персональных данных.',
+                description: 'Основной закон Российской Федерации, устанавливающий принципы защиты информации.',
                 lna: {
                     'Организационные документы': [
                         'Приказ о назначении ответственного за обеспечение информационной безопасности',
-                        'Положение об обработке и защите информации в организации',
-                        'Приказ об утверждении политики информационной безопасности'
+                        'Положение об обработке и защите информации в организации'
                     ]
                 }
             },
-            '149-ФЗ': {
+            'ФЗ №149 от 27.07.2006': {
                 description: 'Базовый закон об информации, информационных технологиях и защите информации.',
                 lna: {
                     'Организационные документы': [
                         'Политика информационной безопасности организации',
                         'Положение о системе управления информационной безопасностью',
-                        'Приказ о назначении ответственного за информационную безопасность',
-                        'Регламент классификации информации по видам тайны',
-                        'Инструкция по работе с конфиденциальной информацией'
-                    ],
-                    'Технические документы': [
-                        'Техническая политика информационной безопасности',
-                        'Регламент резервного копирования',
-                        'Инструкция по обновлению программного обеспечения',
-                        'Порядок мониторинга информационной безопасности'
+                        'Регламент обеспечения информационной безопасности'
                     ]
                 }
             },
-            '152-ФЗ': {
-                description: 'Федеральный закон о персональных данных.',
+            'ФЗ №152 от 27.07.2006': {
+                description: 'Федеральный закон о персональных данных с изменениями 2025 года.',
                 lna: {
-                    'Приказы о назначении ответственных лиц': [
-                        'Приказ о назначении ответственного за организацию обработки персональных данных',
-                        'Приказ о назначении ответственного за обеспечение безопасности персональных данных',
-                        'Должностная инструкция ответственного за организацию обработки персональных данных',
-                        'Инструкция ответственного за обеспечение безопасности персональных данных'
+                    'Новые требования 2025 года': [
+                        'Отдельное согласие на сбор поведенческих данных',
+                        'Документы по локализации данных граждан РФ',
+                        'Политика обработки поведенческих данных'
                     ],
-                    'Основные политики и положения': [
+                    'Базовые документы': [
                         'Политика обработки персональных данных',
                         'Положение об обработке и защите персональных данных',
-                        'Приказ об утверждении Порядка проведения регулярного мониторинга изменений законодательства в области персональных данных',
-                        'Документы, подтверждающие обработку персональных данных граждан РФ с использованием баз данных на территории РФ'
-                    ],
-                    'Перечни и реестры': [
-                        'Перечень процессов обработки персональных данных',
-                        'Приказ об утверждении перечня категорий субъектов персональных данных, чьи ПДн обрабатываются',
-                        'Приказ об утверждении перечня обрабатываемых персональных данных',
-                        'Перечень нормативных правовых актов, на основании которых осуществляется типовая обработка персональных данных',
-                        'Перечень форм, содержащих персональные данные',
-                        'Приказ об утверждении перечня ИСПДн'
-                    ],
-                    'Формы согласий и уведомлений': [
-                        'Типовая форма согласия на обработку персональных данных',
-                        'Согласие на обработку ПДн, разрешенных субъектом для распространения',
-                        'Форма разъяснений последствий отказа предоставить персональные данные',
-                        'Соглашение о неразглашении информации, содержащей персональные данные',
-                        'Уведомление об обработке персональных данных'
-                    ],
-                    'Процедуры работы с запросами субъектов': [
-                        'Правила рассмотрения запросов субъектов персональных данных',
-                        'Форма запроса о наличии и ознакомлении с персональными данными',
-                        'Форма запроса на уточнение персональных данных',
-                        'Форма запроса на уничтожение персональных данных',
-                        'Форма запроса на блокирование персональных данных',
-                        'Форма запроса с отзывом согласия на обработку персональных данных'
-                    ],
-                    'Формы уведомлений об ответах субъектам': [
-                        'Форма уведомления об устранении неправомерных действий с персональными данными',
-                        'Форма уведомления об отказе внесения изменений в персональные данные субъекта',
-                        'Форма уведомления органа по защите прав субъектов персональных данных'
-                    ],
-                    'Контроль и аудит': [
-                        'Порядок внутреннего контроля и аудита соответствия обработки персональных данных',
-                        'Модель угроз безопасности',
-                        'Договор поручения на обработку персональных данных'
-                    ],
-                    'Физическая безопасность и доступ': [
-                        'Правила ведения журнала однократного пропуска',
-                        'Приказ об утверждении Перечня мест хранения персональных данных (на бумажных носителях)',
-                        'Приказ об утверждении Матрицы доступа к персональным данным, обрабатываемым в ИСПДн',
-                        'Приказ об определении контролируемой территории',
-                        'Приказ об утверждении Перечня лиц, осуществляющих обработку персональных данных либо имеющих к ним доступ'
-                    ],
-                    'Работа с носителями информации': [
-                        'Порядок учета съемных носителей',
-                        'Журнал учета съемных носителей, содержащих персональные данные',
-                        'Инструкция пользователя при возникновении нештатной ситуации'
-                    ],
-                    'Журналы учета и контроля': [
-                        'Журнал учета запросов субъектов персональных данных',
-                        'Журнал учёта проверок контролирующими органами',
-                        'Листы ознакомления с локальными актами'
-                    ],
-                    'Уничтожение персональных данных': [
-                        'Порядок и условия уничтожения персональных данных',
-                        'Акт об уничтожении персональных данных'
+                        'Согласие на обработку персональных данных',
+                        'Уведомление об обработке персональных данных',
+                        'Инструкция по обеспечению безопасности ПДн'
                     ]
                 }
             },
-            '187-ФЗ': {
-                description: 'Федеральный закон о безопасности критической информационной инфраструктуры.',
+            'ФЗ №187 от 26.07.2017': {
+                description: 'Федеральный закон о безопасности критической информационной инфраструктуры РФ.',
                 lna: {
-                    'Документы по категорированию': [
+                    'Документы по КИИ': [
                         'Положение о категорировании объектов КИИ',
-                        'Результаты категорирования объектов КИИ',
-                        'Приказ о создании комиссии по категорированию'
-                    ],
-                    'Система безопасности': [
-                        'Положение о системе безопасности значимых объектов КИИ',
-                        'План мероприятий по обеспечению безопасности КИИ',
-                        'Регламент реагирования на компьютерные инциденты'
-                    ],
-                    'Взаимодействие с государственными органами': [
-                        'Регламент взаимодействия с ГосСОПКА',
-                        'Порядок уведомления о компьютерных инцидентах',
-                        'План информационного взаимодействия с ФСТЭК'
+                        'Регламент реагирования на компьютерные инциденты',
+                        'План обеспечения безопасности объектов КИИ',
+                        'Инструкция по взаимодействию с ГосСОПКА'
                     ]
                 }
             },
-            'ПП РФ №1119': {
-                description: 'Требования к защите персональных данных при их обработке в информационных системах.',
+            '🆕 Приказ ФСТЭК №117 от 11.04.2025': {
+                description: 'Новые требования к защите информации в ГИС и иных ИС госорганов (заменяет Приказ №17 с 01.03.2026).',
                 lna: {
-                    'Документы по определению уровня защищенности': [
-                        'Обоснование уровня защищенности ИСПДн',
-                        'Модель угроз безопасности персональных данных',
-                        'Техническое задание на создание системы защиты ПДн',
-                        'Акт классификации ИСПДн'
+                    'Ключевые изменения': [
+                        'Единая политика защиты информации для всех ИС госорганов',
+                        'Требования к квалификации персонала ИБ (30% с профильным образованием)',
+                        'Критические уязвимости устраняются в течение 24 часов',
+                        'Высокого уровня опасности - в течение 7 дней'
                     ],
-                    'Проектная документация': [
-                        'Проект системы защиты персональных данных',
-                        'Технический проект системы защиты ИСПДн',
-                        'Программа и методика испытаний системы защиты ПДн'
-                    ],
-                    'Эксплуатационные документы': [
-                        'Регламент эксплуатации средств защиты ПДн',
-                        'Инструкция по контролю эффективности мер защиты',
-                        'План мероприятий по обеспечению безопасности ПДн',
-                        'Инструкция администратора безопасности ИСПДн',
-                        'Регламент технического обслуживания средств защиты'
-                    ],
-                    'Документы по аттестации': [
-                        'Программа аттестационных испытаний ИСПДн',
-                        'Протоколы аттестационных испытаний',
-                        'Аттестат соответствия ИСПДн установленным требованиям',
-                        'Свидетельство об аттестации ИСПДн'
+                    'Новые требования': [
+                        'Постоянный мониторинг событий безопасности',
+                        'Интеграция с ГосСОПКА',
+                        'Оценка показателя защищенности каждые 6 месяцев',
+                        'Отчет о мониторинге событий безопасности - ежегодно',
+                        'Оценка уровня зрелости - каждые 2 года'
                     ]
                 }
             },
-            'Приказ ФСТЭК №21': {
-                description: 'Состав и содержание организационных и технических мер по обеспечению безопасности персональных данных.',
+            'Приказ ФСТЭК №21 от 18.02.2013': {
+                description: 'Организационные и технические меры по обеспечению безопасности персональных данных.',
                 lna: {
-                    'Организационные меры (управление)': [
-                        'Положение о системе защиты персональных данных',
-                        'Инструкция по разграничению доступа к ПДн',
-                        'Регламент контроля доступа к помещениям обработки ПДн',
-                        'Порядок уничтожения документов, содержащих ПДн',
-                        'Положение о порядке доступа работников к ПДн'
+                    'Организационные меры': [
+                        'Назначение ответственных за обработку ПДн',
+                        'Ознакомление сотрудников с требованиями по защите ПДн',
+                        'Применение правовых, организационных и технических мер'
                     ],
-                    'Организационные меры (учет и контроль)': [
-                        'Регламент учета технических средств и носителей информации',
-                        'Порядок контроля соблюдения условий обработки ПДн',
-                        'Инструкция по ведению служебной документации по защите ПДн',
-                        'Регламент периодического контроля соответствия обработки ПДн'
-                    ],
-                    'Идентификация и аутентификация': [
-                        'Инструкция по настройке средств аутентификации пользователей',
-                        'Регламент управления учетными записями пользователей',
-                        'Порядок контроля подлинности пользователей',
-                        'Инструкция по парольной политике ИСПДн'
-                    ],
-                    'Управление доступом': [
-                        'Матрица доступа к ресурсам ИСПДн',
-                        'Инструкция по настройке дискреционного управления доступом',
-                        'Регламент мандатного управления доступом',
-                        'Порядок контроля доступа к служебной информации'
-                    ],
-                    'Ограничение программной среды': [
-                        'Перечень разрешенного к использованию программного обеспечения',
-                        'Инструкция по контролю целостности программной среды',
-                        'Регламент управления конфигурацией ПО',
-                        'Порядок контроля запуска исполняемых файлов'
-                    ],
-                    'Защита машинных носителей': [
-                        'Инструкция по маркировке носителей информации',
-                        'Регламент контроля подключения съемных устройств',
-                        'Порядок управления печатью и записью на съемные носители',
-                        'Инструкция по очистке освобождаемых носителей'
-                    ],
-                    'Антивирусная защита': [
-                        'Регламент антивирусной защиты ИСПДн',
-                        'Инструкция по обновлению антивирусных баз',
-                        'Порядок реагирования на обнаружение вредоносного ПО',
-                        'План мероприятий по антивирусной защите'
-                    ],
-                    'Обеспечение целостности': [
-                        'Порядок контроля целостности ПДн и программных средств',
-                        'Инструкция по обеспечению целостности информации в ИСПДн',
-                        'Регламент контроля неизменности среды исполнения программ',
-                        'Порядок восстановления ПДн после нарушения целостности'
-                    ],
-                    'Обеспечение доступности': [
-                        'Инструкция по обеспечению отказоустойчивости ИСПДн',
-                        'Регламент резервного копирования и восстановления ПДн',
-                        'План обеспечения непрерывности обработки ПДн',
-                        'Инструкция по контролю работоспособности технических средств'
-                    ],
-                    'Защита технических средств и коммуникаций': [
-                        'Инструкция по защите средств вычислительной техники',
-                        'Регламент защиты технических средств от НСД',
-                        'Порядок защиты каналов связи и передачи данных',
-                        'Инструкция по экранированию и заземлению технических средств'
-                    ],
-                    'Выявление инцидентов и реагирование': [
-                        'План реагирования на инциденты информационной безопасности',
-                        'Инструкция по выявлению инцидентов в ИСПДн',
-                        'Регламент расследования инцидентов ИБ',
-                        'Порядок уведомления о нарушениях безопасности ПДн'
-                    ],
-                    'Управление конфигурацией': [
-                        'Регламент управления конфигурацией ИСПДн и системы защиты',
-                        'Инструкция по контролю целостности конфигурации',
-                        'Порядок внесения изменений в конфигурацию системы',
-                        'База данных конфигурационных единиц ИСПДн'
-                    ]
-                }
-            },
-            'Приказ ФСТЭК №17': {
-                description: 'Требования о защите информации, не составляющей государственную тайну, содержащейся в ГИС.',
-                lna: {
-                    'Система защиты информации': [
-                        'Положение о системе защиты информации в ГИС',
-                        'Модель угроз безопасности информации в ГИС',
-                        'Техническое задание на создание системы защиты ГИС'
-                    ],
-                    'Эксплуатационные документы': [
-                        'Регламент эксплуатации системы защиты ГИС',
-                        'Инструкция по контролю защищенности ГИС',
-                        'План мероприятий по устранению уязвимостей'
+                    'Технические меры': [
+                        'Идентификация и аутентификация субъектов доступа',
+                        'Управление доступом субъектов доступа к объектам доступа',
+                        'Ограничение программной среды',
+                        'Защита машинных носителей информации'
                     ]
                 }
             }
@@ -729,18 +1066,29 @@
 
         // Инициализация
         document.addEventListener('DOMContentLoaded', function() {
+            initializeMap();
+            setupEventListeners();
+        });
+
+        function initializeMap() {
+            drawConnections();
+        }
+
+        function setupEventListeners() {
             // Обработчики для кнопок фильтрации
             const filterBtns = document.querySelectorAll('.filter-btn');
             filterBtns.forEach(btn => {
                 btn.addEventListener('click', function() {
-                    // Убираем активность со всех кнопок
                     filterBtns.forEach(b => b.classList.remove('active'));
-                    // Добавляем активность к текущей
                     this.classList.add('active');
                     
-                    // Фильтруем узлы
                     const filter = this.dataset.filter;
-                    filterNodes(filter);
+                    if (filter === 'connections') {
+                        toggleConnections();
+                    } else {
+                        hideConnections();
+                        filterNodes(filter);
+                    }
                 });
             });
 
@@ -750,9 +1098,16 @@
                 node.addEventListener('click', function() {
                     const title = this.querySelector('.node-title').textContent;
                     showNodeDetails(title);
+                    highlightConnections(this.dataset.id);
                 });
             });
-        });
+
+            // Поиск
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('input', function() {
+                searchNodes(this.value);
+            });
+        }
 
         function filterNodes(category) {
             const nodes = document.querySelectorAll('.node');
@@ -760,10 +1115,114 @@
                 const categories = node.dataset.category.split(' ');
                 if (category === 'all' || categories.includes(category)) {
                     node.style.display = 'block';
+                    node.style.opacity = '1';
                 } else {
                     node.style.display = 'none';
+                    node.style.opacity = '0.3';
                 }
             });
+        }
+
+        function searchNodes(query) {
+            const nodes = document.querySelectorAll('.node');
+            nodes.forEach(node => {
+                const title = node.querySelector('.node-title').textContent.toLowerCase();
+                const description = node.querySelector('.node-description').textContent.toLowerCase();
+                
+                if (query === '' || title.includes(query.toLowerCase()) || description.includes(query.toLowerCase())) {
+                    node.classList.remove('highlight');
+                    if (query !== '' && (title.includes(query.toLowerCase()) || description.includes(query.toLowerCase()))) {
+                        node.classList.add('highlight');
+                    }
+                } else {
+                    node.classList.remove('highlight');
+                }
+            });
+        }
+
+        function drawConnections() {
+            const canvas = document.getElementById('connectionsCanvas');
+            const container = document.querySelector('.map-container');
+            
+            // Устанавливаем размеры canvas
+            canvas.setAttribute('width', container.offsetWidth);
+            canvas.setAttribute('height', container.offsetHeight);
+            
+            // Очищаем существующие линии
+            const existingLines = canvas.querySelectorAll('.connection-line');
+            existingLines.forEach(line => line.remove());
+            
+            connections.forEach((conn, index) => {
+                const fromNode = document.querySelector(`[data-id="${conn.from}"]`);
+                const toNode = document.querySelector(`[data-id="${conn.to}"]`);
+                
+                if (fromNode && toNode) {
+                    const fromRect = fromNode.getBoundingClientRect();
+                    const toRect = toNode.getBoundingClientRect();
+                    const containerRect = container.getBoundingClientRect();
+                    
+                    // Вычисляем координаты относительно контейнера
+                    const x1 = fromRect.left + fromRect.width / 2 - containerRect.left;
+                    const y1 = fromRect.bottom - containerRect.top;
+                    const x2 = toRect.left + toRect.width / 2 - containerRect.left;
+                    const y2 = toRect.top - containerRect.top;
+                    
+                    // Создаем изогнутую линию (кубическая кривая Безье)
+                    const controlY = y1 + (y2 - y1) * 0.5;
+                    
+                    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    const d = `M ${x1} ${y1} Q ${x1} ${controlY} ${x2} ${y2}`;
+                    
+                    path.setAttribute('d', d);
+                    path.setAttribute('class', 'connection-line');
+                    path.setAttribute('data-from', conn.from);
+                    path.setAttribute('data-to', conn.to);
+                    
+                    canvas.appendChild(path);
+                }
+            });
+        }
+
+        function toggleConnections() {
+            const lines = document.querySelectorAll('.connection-line');
+            const isVisible = lines.length > 0 && lines[0].classList.contains('visible');
+            
+            lines.forEach(line => {
+                if (isVisible) {
+                    line.classList.remove('visible');
+                } else {
+                    line.classList.add('visible');
+                }
+            });
+        }
+
+        function hideConnections() {
+            const lines = document.querySelectorAll('.connection-line');
+            lines.forEach(line => {
+                line.classList.remove('visible', 'highlighted');
+            });
+        }
+
+        function highlightConnections(nodeId) {
+            // Убираем выделение со всех узлов и линий
+            document.querySelectorAll('.node').forEach(n => n.classList.remove('selected'));
+            document.querySelectorAll('.connection-line').forEach(l => {
+                l.classList.remove('highlighted');
+                l.setAttribute('marker-end', 'url(#arrowhead)');
+            });
+            
+            // Выделяем выбранный узел
+            const selectedNode = document.querySelector(`[data-id="${nodeId}"]`);
+            if (selectedNode) {
+                selectedNode.classList.add('selected');
+                
+                // Показываем и выделяем связанные линии
+                const relatedLines = document.querySelectorAll(`[data-from="${nodeId}"], [data-to="${nodeId}"]`);
+                relatedLines.forEach(line => {
+                    line.classList.add('visible', 'highlighted');
+                    line.setAttribute('marker-end', 'url(#arrowhead-highlighted)');
+                });
+            }
         }
 
         function showNodeDetails(nodeTitle) {
@@ -776,7 +1235,7 @@
             if (data) {
                 sidebarTitle.textContent = nodeTitle;
                 
-                let content = `<p style="margin-bottom: 20px; color: #7f8c8d;">${data.description}</p>`;
+                let content = `<div class="connections-info"><strong>Описание:</strong><br>${data.description}</div>`;
                 
                 for (const [section, items] of Object.entries(data.lna)) {
                     content += `
@@ -792,7 +1251,7 @@
                 sidebarContent.innerHTML = content;
             } else {
                 sidebarTitle.textContent = nodeTitle;
-                sidebarContent.innerHTML = '<p>Данные о необходимых ЛНА будут добавлены позднее.</p>';
+                sidebarContent.innerHTML = '<div class="connections-info"><strong>Локальные нормативные акты:</strong><br>Данные о необходимых ЛНА будут добавлены позднее. Для получения рекомендаций по составу ЛНА обратитесь к специалисту по информационной безопасности.</div>';
             }
             
             sidebar.classList.add('open');
@@ -800,6 +1259,11 @@
 
         function closeSidebar() {
             document.getElementById('sidebar').classList.remove('open');
+            document.querySelectorAll('.node').forEach(n => n.classList.remove('selected'));
+            document.querySelectorAll('.connection-line').forEach(l => {
+                l.classList.remove('highlighted');
+                l.setAttribute('marker-end', 'url(#arrowhead)');
+            });
         }
 
         // Закрытие сайдбара при клике вне его
@@ -808,8 +1272,15 @@
             const nodes = document.querySelectorAll('.node');
             
             if (!sidebar.contains(e.target) && ![...nodes].some(node => node.contains(e.target))) {
-                sidebar.classList.remove('open');
+                closeSidebar();
             }
+        });
+
+        // Перерисовка соединений при изменении размера окна
+        window.addEventListener('resize', function() {
+            setTimeout(() => {
+                drawConnections();
+            }, 100);
         });
     </script>
 </body>
